@@ -1,0 +1,567 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Quiz: Học thuyết Hình thái Kinh tế - Xã hội</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .container {
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            max-width: 800px;
+            width: 100%;
+            overflow: hidden;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 30px;
+            text-align: center;
+        }
+
+        .header h1 {
+            font-size: 28px;
+            margin-bottom: 10px;
+        }
+
+        .header p {
+            font-size: 16px;
+            opacity: 0.9;
+        }
+
+        .progress-bar {
+            background: #f0f0f0;
+            height: 8px;
+            border-radius: 4px;
+            margin: 20px 30px;
+            overflow: hidden;
+        }
+
+        .progress {
+            background: linear-gradient(90deg, #667eea 0%, #764ba2 100%);
+            height: 100%;
+            width: 0%;
+            transition: width 0.3s ease;
+        }
+
+        .quiz-content {
+            padding: 30px;
+        }
+
+        .question-number {
+            color: #667eea;
+            font-size: 14px;
+            font-weight: 600;
+            margin-bottom: 10px;
+        }
+
+        .question {
+            font-size: 20px;
+            font-weight: 600;
+            color: #333;
+            margin-bottom: 25px;
+            line-height: 1.5;
+        }
+
+        .options {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+
+        .option {
+            background: #f8f9fa;
+            border: 2px solid #e9ecef;
+            border-radius: 12px;
+            padding: 18px 20px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-size: 16px;
+            display: flex;
+            align-items: center;
+        }
+
+        .option:hover {
+            background: #e9ecef;
+            border-color: #667eea;
+            transform: translateX(5px);
+        }
+
+        .option.selected {
+            background: #667eea;
+            color: white;
+            border-color: #667eea;
+        }
+
+        .option.correct {
+            background: #28a745;
+            color: white;
+            border-color: #28a745;
+        }
+
+        .option.incorrect {
+            background: #dc3545;
+            color: white;
+            border-color: #dc3545;
+        }
+
+        .option.disabled {
+            pointer-events: none;
+            opacity: 0.6;
+        }
+
+        .option-letter {
+            display: inline-block;
+            width: 30px;
+            height: 30px;
+            background: white;
+            color: #667eea;
+            border-radius: 50%;
+            text-align: center;
+            line-height: 30px;
+            margin-right: 15px;
+            font-weight: 600;
+            flex-shrink: 0;
+        }
+
+        .option.selected .option-letter,
+        .option.correct .option-letter,
+        .option.incorrect .option-letter {
+            background: rgba(255,255,255,0.3);
+            color: white;
+        }
+
+        .button-container {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 30px;
+            gap: 15px;
+        }
+
+        .btn {
+            padding: 15px 30px;
+            border: none;
+            border-radius: 10px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            flex: 1;
+        }
+
+        .btn-next {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+
+        .btn-next:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+        }
+
+        .btn-next:disabled {
+            background: #ccc;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .result-screen {
+            display: none;
+            text-align: center;
+            padding: 50px 30px;
+        }
+
+        .result-screen.active {
+            display: block;
+        }
+
+        .score-circle {
+            width: 200px;
+            height: 200px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            margin: 0 auto 30px;
+            box-shadow: 0 10px 30px rgba(102, 126, 234, 0.3);
+        }
+
+        .score-circle .score {
+            font-size: 48px;
+            font-weight: 700;
+        }
+
+        .score-circle .total {
+            font-size: 18px;
+            opacity: 0.9;
+        }
+
+        .result-message {
+            font-size: 24px;
+            font-weight: 600;
+            color: #333;
+            margin-bottom: 15px;
+        }
+
+        .result-details {
+            font-size: 16px;
+            color: #666;
+            margin-bottom: 30px;
+        }
+
+        .btn-restart {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 15px 40px;
+            border: none;
+            border-radius: 10px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .btn-restart:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+        }
+
+        .explanation {
+            background: #f8f9fa;
+            border-left: 4px solid #667eea;
+            padding: 15px;
+            margin-top: 20px;
+            border-radius: 8px;
+            display: none;
+        }
+
+        .explanation.show {
+            display: block;
+        }
+
+        .explanation-title {
+            font-weight: 600;
+            color: #667eea;
+            margin-bottom: 8px;
+        }
+
+        .explanation-text {
+            color: #555;
+            line-height: 1.6;
+        }
+
+        @media (max-width: 600px) {
+            .header h1 {
+                font-size: 22px;
+            }
+            
+            .question {
+                font-size: 18px;
+            }
+            
+            .option {
+                padding: 15px;
+                font-size: 14px;
+            }
+            
+            .btn {
+                padding: 12px 20px;
+                font-size: 14px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🎓 Quiz: Học thuyết Hình thái Kinh tế - Xã hội</h1>
+            <p>Kiểm tra kiến thức của bạn về chủ nghĩa Mác - Lênin</p>
+        </div>
+
+        <div class="quiz-screen">
+            <div class="progress-bar">
+                <div class="progress" id="progress"></div>
+            </div>
+
+            <div class="quiz-content">
+                <div class="question-number" id="questionNumber"></div>
+                <div class="question" id="question"></div>
+                <div class="options" id="options"></div>
+                <div class="explanation" id="explanation">
+                    <div class="explanation-title">💡 Giải thích:</div>
+                    <div class="explanation-text" id="explanationText"></div>
+                </div>
+                <div class="button-container">
+                    <button class="btn btn-next" id="nextBtn" disabled>Câu tiếp theo</button>
+                </div>
+            </div>
+        </div>
+
+        <div class="result-screen" id="resultScreen">
+            <div class="score-circle">
+                <div class="score" id="finalScore">0</div>
+                <div class="total">/ 10</div>
+            </div>
+            <div class="result-message" id="resultMessage"></div>
+            <div class="result-details" id="resultDetails"></div>
+            <button class="btn-restart" id="restartBtn">🔄 Làm lại</button>
+        </div>
+    </div>
+
+    <script>
+        const quizData = [
+            {
+                question: "Theo học thuyết hình thái kinh tế - xã hội, phương diện nào giữ vai trò cơ sở của sự tồn tại và phát triển của xã hội loài người?",
+                options: ["Sản xuất tinh thần", "Sản xuất vật chất", "Sản xuất ra bản thân con người", "Tất cả các phương diện đều như nhau"],
+                correct: 1,
+                explanation: "Sản xuất vật chất giữ vai trò là cơ sở của sự tồn tại và phát triển của xã hội loài người, và xét đến cùng quyết định toàn bộ sự vận động, phát triển của đời sống xã hội."
+            },
+            {
+                question: "Phương thức sản xuất là gì?",
+                options: [
+                    "Cách thức con người sản xuất ra của cải",
+                    "Sự thống nhất giữa lực lượng sản xuất và quan hệ sản xuất",
+                    "Quan hệ giữa con người với tự nhiên",
+                    "Tổng hợp các công cụ lao động"
+                ],
+                correct: 1,
+                explanation: "Phương thức sản xuất là sự thống nhất giữa lực lượng sản xuất với một trình độ nhất định và quan hệ sản xuất tương ứng."
+            },
+            {
+                question: "Yếu tố nào trong lực lượng sản xuất là nhân tố hàng đầu giữ vai trò quyết định?",
+                options: ["Công cụ lao động", "Người lao động", "Đối tượng lao động", "Tư liệu lao động"],
+                correct: 1,
+                explanation: "Trong lực lượng sản xuất, người lao động là nhân tố hàng đầu giữ vai trò quyết định vì họ là chủ thể sáng tạo và sử dụng công cụ lao động."
+            },
+            {
+                question: "Theo C.Mác, tiêu chuẩn để phân biệt các thời đại kinh tế khác nhau là gì?",
+                options: [
+                    "Sản phẩm được sản xuất ra",
+                    "Cách thức sản xuất và tư liệu lao động",
+                    "Số lượng người lao động",
+                    "Quy mô sản xuất"
+                ],
+                correct: 1,
+                explanation: "C.Mác khẳng định: 'Những thời đại kinh tế khác nhau không phải ở chỗ chúng sản xuất ra cái gì mà là ở chỗ chúng sản xuất bằng cách nào, với những tư liệu lao động nào.'"
+            },
+            {
+                question: "Quan hệ nào trong quan hệ sản xuất giữ vai trò quyết định bản chất và tính chất của quan hệ sản xuất?",
+                options: [
+                    "Quan hệ về tổ chức quản lý sản xuất",
+                    "Quan hệ về phân phối sản phẩm lao động",
+                    "Quan hệ về sở hữu tư liệu sản xuất",
+                    "Quan hệ trao đổi hoạt động"
+                ],
+                correct: 2,
+                explanation: "Quan hệ sở hữu về tư liệu sản xuất là quan hệ xuất phát, cơ bản, trung tâm của quan hệ sản xuất, luôn có vai trò quyết định các quan hệ khác."
+            },
+            {
+                question: "Cơ sở hạ tầng của xã hội là gì?",
+                options: [
+                    "Toàn bộ lực lượng sản xuất",
+                    "Toàn bộ quan hệ sản xuất hợp thành cơ cấu kinh tế",
+                    "Hệ thống nhà nước và pháp luật",
+                    "Các quan điểm tư tưởng xã hội"
+                ],
+                correct: 1,
+                explanation: "Cơ sở hạ tầng là toàn bộ những quan hệ sản xuất của một xã hội trong sự vận động hiện thực của chúng hợp thành cơ cấu kinh tế của xã hội đó."
+            },
+            {
+                question: "Bộ phận nào trong kiến trúc thượng tầng có quyền lực mạnh nhất trong xã hội có đối kháng giai cấp?",
+                options: ["Đạo đức", "Tôn giáo", "Nhà nước", "Nghệ thuật"],
+                correct: 2,
+                explanation: "Bộ phận có quyền lực mạnh nhất trong kiến trúc thượng tầng của xã hội có đối kháng giai cấp là nhà nước - công cụ quyền lực chính trị đặc biệt của giai cấp thống trị."
+            },
+            {
+                question: "Theo Ph.Ăngghen, bạo lực (quyền lực nhà nước) là gì?",
+                options: [
+                    "Công cụ trấn áp",
+                    "Sức mạnh kinh tế",
+                    "Phương tiện độc tài",
+                    "Chỉ là công cụ chính trị"
+                ],
+                correct: 1,
+                explanation: "Ph.Ăngghen khẳng định: 'Bạo lực (tức là quyền lực nhà nước) cũng là một sức mạnh kinh tế.'"
+            },
+            {
+                question: "Hình thái kinh tế - xã hội là gì?",
+                options: [
+                    "Chỉ hệ thống kinh tế của xã hội",
+                    "Xã hội ở từng nấc thang lịch sử với kiểu quan hệ sản xuất, trình độ lực lượng sản xuất và kiến trúc thượng tầng tương ứng",
+                    "Chỉ là quan hệ sản xuất",
+                    "Chỉ là kiến trúc thượng tầng"
+                ],
+                correct: 1,
+                explanation: "Hình thái kinh tế - xã hội là xã hội ở từng nấc thang lịch sử nhất định với một kiểu quan hệ sản xuất đặc trưng, phù hợp với một trình độ nhất định của lực lượng sản xuất và một kiến trúc thượng tầng tương ứng."
+            },
+            {
+                question: "Bản chất của việc bỏ qua chế độ tư bản chủ nghĩa ở Việt Nam là gì?",
+                options: [
+                    "Không học hỏi gì từ chủ nghĩa tư bản",
+                    "Bỏ qua việc xác lập vị trí thống trị của quan hệ sản xuất và kiến trúc thượng tầng tư bản, nhưng kế thừa thành tựu khoa học công nghệ",
+                    "Hoàn toàn từ chối mọi yếu tố tư bản",
+                    "Chỉ phát triển kinh tế nhà nước"
+                ],
+                correct: 1,
+                explanation: "Bỏ qua chế độ tư bản chủ nghĩa nghĩa là bỏ qua việc xác lập vị trí thống trị của quan hệ sản xuất và kiến trúc thượng tầng tư bản chủ nghĩa, nhưng tiếp thu, kế thừa những thành tựu của nhân loại về khoa học công nghệ để phát triển nhanh lực lượng sản xuất."
+            }
+        ];
+
+        let currentQuestion = 0;
+        let score = 0;
+        let selectedAnswer = null;
+        let answered = false;
+
+        const questionNumberEl = document.getElementById('questionNumber');
+        const questionEl = document.getElementById('question');
+        const optionsEl = document.getElementById('options');
+        const nextBtn = document.getElementById('nextBtn');
+        const progressEl = document.getElementById('progress');
+        const explanationEl = document.getElementById('explanation');
+        const explanationTextEl = document.getElementById('explanationText');
+        const resultScreen = document.getElementById('resultScreen');
+        const finalScoreEl = document.getElementById('finalScore');
+        const resultMessageEl = document.getElementById('resultMessage');
+        const resultDetailsEl = document.getElementById('resultDetails');
+        const restartBtn = document.getElementById('restartBtn');
+
+        function loadQuestion() {
+            const current = quizData[currentQuestion];
+            questionNumberEl.textContent = `Câu ${currentQuestion + 1}/10`;
+            questionEl.textContent = current.question;
+            
+            optionsEl.innerHTML = '';
+            current.options.forEach((option, index) => {
+                const optionEl = document.createElement('div');
+                optionEl.className = 'option';
+                optionEl.innerHTML = `
+                    <span class="option-letter">${String.fromCharCode(65 + index)}</span>
+                    <span>${option}</span>
+                `;
+                optionEl.addEventListener('click', () => selectAnswer(index));
+                optionsEl.appendChild(optionEl);
+            });
+
+            progressEl.style.width = `${((currentQuestion + 1) / 10) * 100}%`;
+            selectedAnswer = null;
+            answered = false;
+            attempts = 0;
+            nextBtn.disabled = true;
+            explanationEl.classList.remove('show');
+        }
+
+        let attempts = 0;
+
+        function selectAnswer(index) {
+            if (answered) return;
+
+            const current = quizData[currentQuestion];
+            const options = document.querySelectorAll('.option');
+            
+            // Kiểm tra ngay khi click
+            if (index === current.correct) {
+                // Đúng - hiện màu xanh
+                options[index].classList.add('correct');
+                score++;
+                answered = true;
+                attempts = 0;
+                
+                explanationTextEl.textContent = current.explanation;
+                explanationEl.classList.add('show');
+                nextBtn.disabled = false;
+                nextBtn.textContent = currentQuestion === 9 ? 'Xem kết quả' : 'Câu tiếp theo';
+                
+                options.forEach(opt => opt.classList.add('disabled'));
+            } else {
+                // Sai - hiện màu đỏ
+                options[index].classList.add('incorrect');
+                attempts++;
+                
+                if (attempts >= 2) {
+                    // Sai lần 2 - hiện đáp án đúng
+                    options[current.correct].classList.add('correct');
+                    answered = true;
+                    
+                    explanationTextEl.textContent = current.explanation;
+                    explanationEl.classList.add('show');
+                    nextBtn.disabled = false;
+                    nextBtn.textContent = currentQuestion === 9 ? 'Xem kết quả' : 'Câu tiếp theo';
+                    
+                    options.forEach(opt => opt.classList.add('disabled'));
+                }
+            }
+        }
+
+        function nextQuestion() {
+            currentQuestion++;
+            
+            if (currentQuestion < 10) {
+                loadQuestion();
+            } else {
+                showResults();
+            }
+        }
+
+        function showResults() {
+            document.querySelector('.quiz-screen').style.display = 'none';
+            resultScreen.classList.add('active');
+            
+            finalScoreEl.textContent = score;
+            
+            let message = '';
+            let details = '';
+            
+            if (score >= 9) {
+                message = '🎉 Xuất sắc!';
+                details = 'Bạn đã nắm vững kiến thức về học thuyết hình thái kinh tế - xã hội!';
+            } else if (score >= 7) {
+                message = '👏 Tốt lắm!';
+                details = 'Bạn có hiểu biết khá tốt về chủ đề này. Hãy ôn luyện thêm để đạt điểm cao hơn!';
+            } else if (score >= 5) {
+                message = '💪 Khá đấy!';
+                details = 'Bạn đã nắm được một số kiến thức cơ bản. Hãy học thêm để nâng cao!';
+            } else {
+                message = '📚 Cần cố gắng thêm!';
+                details = 'Hãy dành thời gian ôn tập kỹ hơn về học thuyết hình thái kinh tế - xã hội nhé!';
+            }
+            
+            resultMessageEl.textContent = message;
+            resultDetailsEl.textContent = details;
+        }
+
+        function restart() {
+            currentQuestion = 0;
+            score = 0;
+            document.querySelector('.quiz-screen').style.display = 'block';
+            resultScreen.classList.remove('active');
+            loadQuestion();
+        }
+
+        nextBtn.addEventListener('click', nextQuestion);
+        restartBtn.addEventListener('click', restart);
+
+        loadQuestion();
+    </script>
+</body>
+</html>
